@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: one-piece-market
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:onepiece_market}
+    username: ${DB_USERNAME:onepiece_market}
+    password: ${DB_PASSWORD:local_only_change_me}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: onepiece_market
+  flyway:
+    enabled: true
+    schemas: onepiece_market
+    default-schema: onepiece_market
+    create-schemas: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: ${SPRING_CACHE_TYPE:simple}
+    redis:
+      time-to-live: ${REDIS_CACHE_TTL:10m}
+
+marketplace:
+  payment:
+    provider-code: ${PAYMENT_PROVIDER_CODE:}
+    mercadopago:
+      client-id: ${MP_CLIENT_ID:}
+      client-secret: ${MP_CLIENT_SECRET:}
+      redirect-uri: ${MP_REDIRECT_URI:}
+      webhook-secret: ${MP_WEBHOOK_SECRET:}
+      encryption-key-base64: ${MP_ENCRYPTION_KEY_BASE64:}
+      public-api-url: ${PUBLIC_API_URL:}
+      public-web-url: ${PUBLIC_WEB_URL:}
+  shipping:
+    provider-code: ${SHIPPING_PROVIDER_CODE:store-rates}
+    correios:
+      environment: ${CORREIOS_ENVIRONMENT:homologation}
+      username: ${CORREIOS_USERNAME:}
+      access-code: ${CORREIOS_ACCESS_CODE:}
+      posting-card-number: ${CORREIOS_POSTING_CARD_NUMBER:}
+      contract-number: ${CORREIOS_CONTRACT_NUMBER:}
+      regional-office: ${CORREIOS_REGIONAL_OFFICE:}
+      service-code: ${CORREIOS_SERVICE_CODE:}
+      item-weight-grams: ${CORREIOS_ITEM_WEIGHT_GRAMS:}
+      package-weight-grams: ${CORREIOS_PACKAGE_WEIGHT_GRAMS:}
+      package-length-cm: ${CORREIOS_PACKAGE_LENGTH_CM:}
+      package-width-cm: ${CORREIOS_PACKAGE_WIDTH_CM:}
+      package-height-cm: ${CORREIOS_PACKAGE_HEIGHT_CM:}
+      connect-timeout: ${CORREIOS_CONNECT_TIMEOUT:3s}
+      read-timeout: ${CORREIOS_READ_TIMEOUT:10s}
+  notifications:
+    public-base-url: ${PUBLIC_BASE_URL:}
+  integration:
+    liga:
+      api-key: ${LIGA_API_KEY:}
+      sync-enabled: ${LIGA_SYNC_ENABLED:false}
+      sync-cron: ${LIGA_SYNC_CRON:0 0 3 * * *}
+      connect-timeout: ${LIGA_CONNECT_TIMEOUT:3s}
+      read-timeout: ${LIGA_READ_TIMEOUT:10s}
+  security:
+    jwt:
+      secret-base64: ${JWT_SECRET_BASE64}
+      access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:PT15M}
+      refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:P30D}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

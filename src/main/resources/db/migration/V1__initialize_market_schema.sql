@@ -1,0 +1,1 @@
+CREATE SCHEMA IF NOT EXISTS onepiece_market;

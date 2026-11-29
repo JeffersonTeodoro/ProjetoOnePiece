@@ -28,8 +28,25 @@ export function HomePage() {
   const [condition, setCondition] = useState("");
   const [adding, setAdding] = useState("");
   const [notice, setNotice] = useState("");
+  const [heroVideoEnabled, setHeroVideoEnabled] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return !reducedMotion && !connection?.saveData;
+  });
+  const [heroVideoFailed, setHeroVideoFailed] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateVideoPreference = () => {
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      setHeroVideoEnabled(!motionPreference.matches && !connection?.saveData);
+    };
+    motionPreference.addEventListener("change", updateVideoPreference);
+    return () => motionPreference.removeEventListener("change", updateVideoPreference);
+  }, []);
 
   const loadCards = useCallback(async (requestedPage = 0) => {
     setLoading(true);
@@ -116,6 +133,23 @@ export function HomePage() {
   return (
     <>
       <section className="hero">
+        <img className="hero-media-fallback" src="/images/one-piece-hero.jpg" alt="" aria-hidden="true" />
+        {heroVideoEnabled && !heroVideoFailed && (
+          <video
+            className="hero-video"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="none"
+            poster="/images/one-piece-hero.jpg"
+            onError={() => setHeroVideoFailed(true)}
+            aria-hidden="true"
+            tabIndex={-1}
+          >
+            <source src="/videos/grand-line-hero.mp4" type="video/mp4" />
+          </video>
+        )}
         <div className="hero-map-lines" aria-hidden="true" />
         <div className="hero-copy">
           <span className="eyebrow"><span className="eyebrow-dot" /> UM PORTO PARA COLECIONADORES</span>
@@ -123,11 +157,6 @@ export function HomePage() {
           <p>Encontre cartas One Piece TCG, compare anúncios reais e cuide da sua coleção em um só lugar.</p>
           <a className="button button-primary hero-cta" href="#catalog">Explorar cartas <ArrowDown size={17} /></a>
           <div className="hero-proof"><span><ShieldCheck size={16} /> Lojas aprovadas</span><span><Anchor size={16} /> Marketplace especializado</span></div>
-        </div>
-        <div className="hero-voyage" aria-hidden="true">
-          <div className="hero-moon" /><div className="hero-compass"><span>N</span><span>E</span><span>S</span><span>W</span><i /></div>
-          <div className="hero-sail"><i /><b /></div><div className="hero-ship"><span /><i /><b /></div>
-          <div className="hero-sea"><i /><i /><i /></div><span className="hero-coordinate">GRAND LINE · 01° 24' N</span>
         </div>
         <div className="hero-index">LOGBOOK <span>01</span> · EAST BLUE</div>
       </section>

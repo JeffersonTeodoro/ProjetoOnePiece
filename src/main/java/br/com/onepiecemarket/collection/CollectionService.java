@@ -140,10 +140,10 @@ public class CollectionService {
         PersonalCollection collection = getOrCreateCollection(userId);
         return itemRepository.search(
                         collection.getId(),
-                        normalize(name),
-                        normalize(edition),
-                        normalize(rarity),
-                        normalize(character),
+                        normalizeFilter(name),
+                        normalizeFilter(edition),
+                        normalizeFilter(rarity),
+                        normalizeFilter(character),
                         favorite,
                         pageable)
                 .map(this::toResponse);
@@ -381,6 +381,10 @@ public class CollectionService {
 
     private static String normalize(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String normalizeFilter(String value) {
+        return value == null || value.isBlank() ? "" : value.trim();
     }
 
     private static String csv(String value) {

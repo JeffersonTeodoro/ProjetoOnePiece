@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Anchor, ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
@@ -8,6 +8,12 @@ export function LoginPage() {
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const sessionExpired = (location.state as { sessionExpired?: boolean } | null)?.sessionExpired ?? false;
+  const [videoEnabled, setVideoEnabled] = useState(() => (
+    typeof window !== "undefined" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ));
+  const [videoFailed, setVideoFailed] = useState(false);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,6 +24,13 @@ export function LoginPage() {
     firstName: "",
     lastName: "",
   });
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setVideoEnabled(!preference.matches);
+    preference.addEventListener("change", updatePreference);
+    return () => preference.removeEventListener("change", updatePreference);
+  }, []);
 
   if (user) return <main className="auth-page"><div className="auth-card"><h1>Você já está conectado.</h1><button className="button button-primary" onClick={() => navigate("/")}>Ir para o catálogo <ArrowRight size={16} /></button></div></main>;
 
@@ -47,7 +60,32 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <aside className="auth-art">
+        {videoEnabled && !videoFailed && (
+          <video
+            className="auth-art-video"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="none"
+            poster="/images/one-piece-hero.jpg"
+            onError={() => setVideoFailed(true)}
+            aria-hidden="true"
+            tabIndex={-1}
+          >
+            <source src="/videos/login-hero.mp4" type="video/mp4" />
+          </video>
+        )}
+        <div className="auth-video-shade" aria-hidden="true" />
         <div className="auth-art-sun" />
+        <div className="auth-art-voyage" aria-hidden="true">
+          <span className="auth-art-mast" />
+          <span className="auth-art-sail auth-art-sail-large" />
+          <span className="auth-art-sail auth-art-sail-small" />
+          <span className="auth-art-hull" />
+          <span className="auth-art-wave auth-art-wave-one" />
+          <span className="auth-art-wave auth-art-wave-two" />
+        </div>
         <span className="auth-art-kicker"><Anchor size={17} /> NAVEGUE COM A GENTE</span>
         <h2>O tesouro<br />está mais<br /><em>perto.</em></h2>
         <p>Entre para encontrar cartas, cuidar da coleção e acompanhar seus pedidos.</p>
@@ -58,6 +96,7 @@ export function LoginPage() {
           <span className="eyebrow">BEM-VINDO À GRAND LINE</span>
           <h1>{mode === "login" ? "Acesse sua conta." : "Crie sua conta."}</h1>
           <p className="auth-subtitle">{mode === "login" ? "Entre e continue sua jornada." : "Sua próxima descoberta começa aqui."}</p>
+          {sessionExpired && <p className="inline-notice" role="status">Sua sessão expirou. Entre novamente para continuar.</p>}
           <div className="auth-tabs">
             <button className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>Entrar</button>
             <button className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); }}>Criar conta</button>

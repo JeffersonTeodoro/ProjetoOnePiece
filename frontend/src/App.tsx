@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   Anchor,
   ArrowRight,
   LogOut,
   Menu,
+  Moon,
+  Newspaper,
   Search,
   ShoppingBag,
+  Sun,
   UserRound,
   X,
 } from "lucide-react";
@@ -19,12 +22,29 @@ import { OrdersPage, OrderPage } from "./pages/OrdersPage";
 import { SellerPage } from "./pages/SellerPage";
 import { CollectionPage } from "./pages/CollectionPage";
 import { StoresPage, StorePage } from "./pages/StoresPage";
+import { NewsPage } from "./pages/NewsPage";
 
 function Header() {
   const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
+  const [theme, setTheme] = useState<"dark" | "light">(() => (
+    localStorage.getItem("opm.theme") === "light" ? "light" : "dark"
+  ));
+
+  function toggleTheme() {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("opm.theme", next);
+      document.documentElement.dataset.theme = next;
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,11 +70,16 @@ function Header() {
           <kbd>ENTER</kbd>
         </form>
         <nav className={`header-nav ${menuOpen ? "is-open" : ""}`}>
-          <Link to="/" onClick={() => setMenuOpen(false)}>Explorar</Link>
-          <Link to="/stores" onClick={() => setMenuOpen(false)}>Lojas</Link>
-          {user && <Link to="/collection" onClick={() => setMenuOpen(false)}>Coleção</Link>}
-          {user && <Link to="/seller" onClick={() => setMenuOpen(false)}>Vender</Link>}
-          <Link to="/orders" onClick={() => setMenuOpen(false)}>Pedidos</Link>
+          <Link to="/" onClick={() => setMenuOpen(false)}>INÍCIO</Link>
+          <Link to="/stores" onClick={() => setMenuOpen(false)}>LOJAS</Link>
+          <Link to="/?name=" onClick={() => setMenuOpen(false)}>CATÁLOGO</Link>
+          <Link to="/news" onClick={() => setMenuOpen(false)}><Newspaper size={15} /> NOVIDADES</Link>
+          {user && <Link to="/collection" onClick={() => setMenuOpen(false)}>COLEÇÃO</Link>}
+          {user && <Link to="/seller" onClick={() => setMenuOpen(false)}>VENDER</Link>}
+          <Link to="/orders" onClick={() => setMenuOpen(false)}>PEDIDOS</Link>
+          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}>
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           {user ? (
             <button className="nav-action" onClick={() => void signOut()} title="Sair">
               <LogOut size={17} /><span>Sair</span>
@@ -90,10 +115,10 @@ function Footer() {
 }
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionExpired } = useAuth();
   const location = useLocation();
   if (loading) return <div className="page-loading"><span className="spinner" /> Preparando sua jornada...</div>;
-  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!user) return <Navigate to="/login" state={{ from: location, sessionExpired }} replace />;
   return children;
 }
 
@@ -112,6 +137,7 @@ export function App() {
           <Route path="/cards/:id" element={<CardPage />} />
           <Route path="/stores" element={<StoresPage />} />
           <Route path="/stores/:slug" element={<StorePage />} />
+          <Route path="/news" element={<NewsPage />} />
           <Route path="/collection" element={<RequireAuth><CollectionPage /></RequireAuth>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cart" element={<RequireAuth><CartPage /></RequireAuth>} />

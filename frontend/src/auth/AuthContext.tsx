@@ -6,6 +6,7 @@ import type { Tokens, User } from "../api/types";
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
+  sessionExpired: boolean;
   signIn(email: string, password: string): Promise<void>;
   signUp(payload: { email: string; password: string; firstName: string; lastName: string }): Promise<void>;
   signOut(): Promise<void>;
@@ -16,6 +17,17 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+      setSessionExpired(true);
+      setLoading(false);
+    }
+    window.addEventListener("opm:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("opm:session-expired", handleSessionExpired);
+  }, []);
 
   const hydrateUser = useCallback(async () => {
     if (!hasAccessToken()) {
@@ -40,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const tokens = await api.post<Tokens>("/auth/login", { email, password });
     saveTokens(tokens.accessToken, tokens.refreshToken);
     setUser(tokens.user);
+    setSessionExpired(false);
   }, []);
 
   const signUp = useCallback(async (payload: {
@@ -58,12 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearTokens();
       setUser(null);
+      setSessionExpired(false);
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, signIn, signUp, signOut }),
-    [user, loading, signIn, signUp, signOut],
+    () => ({ user, loading, sessionExpired, signIn, signUp, signOut }),
+    [user, loading, sessionExpired, signIn, signUp, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -28,6 +28,11 @@ export function hasAccessToken() {
 
 let refreshRequest: Promise<boolean> | null = null;
 
+function expireSession() {
+  clearTokens();
+  window.dispatchEvent(new Event("opm:session-expired"));
+}
+
 async function refreshAccessToken(): Promise<boolean> {
   const refreshToken = sessionStorage.getItem(REFRESH_TOKEN_KEY);
   if (!refreshToken) return false;
@@ -67,8 +72,18 @@ async function performRequest<T>(
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
   const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  if (response.status === 401 && retry && await refreshAccessToken()) {
-    return performRequest<T>(path, options, false);
+  const isPublicAuthEndpoint = [
+    "/auth/login",
+    "/auth/register",
+    "/auth/refresh",
+    "/auth/forgot-password",
+    "/auth/reset-password",
+    "/auth/email-verification/confirm",
+  ].includes(path);
+  if (response.status === 401 && retry && !isPublicAuthEndpoint) {
+    if (await refreshAccessToken()) {
+      return performRequest<T>(path, options, false);
+    }
   }
   if (!response.ok) {
     let message = `Não foi possível concluir a solicitação (${response.status}).`;
@@ -78,7 +93,7 @@ async function performRequest<T>(
     } catch {
       // Error responses without a JSON body keep the generic message.
     }
-    if (response.status === 401) clearTokens();
+    if (response.status === 401 && !isPublicAuthEndpoint) expireSession();
     throw new ApiError(message, response.status);
   }
   if (response.status === 204) return undefined as T;

@@ -19,11 +19,11 @@ public interface CollectionItemRepository extends JpaRepository<CollectionItem, 
             join fetch printing.edition edition
             left join fetch item.category category
             where item.collection.id = :collectionId
-              and (:name is null or lower(card.name) like lower(concat('%', :name, '%'))
+              and (:name = '' or lower(card.name) like lower(concat('%', :name, '%'))
                    or lower(card.nameAlt) like lower(concat('%', :name, '%')))
-              and (:edition is null or lower(edition.code) = lower(:edition))
-              and (:rarity is null or lower(printing.rarity) = lower(:rarity))
-              and (:characterName is null or lower(card.characterName) like lower(concat('%', :characterName, '%')))
+              and (:edition = '' or lower(edition.code) = lower(:edition))
+              and (:rarity = '' or lower(printing.rarity) = lower(:rarity))
+              and (:characterName = '' or lower(card.characterName) like lower(concat('%', :characterName, '%')))
               and (:favorite is null or item.favorite = :favorite)
             """)
     Page<CollectionItem> search(

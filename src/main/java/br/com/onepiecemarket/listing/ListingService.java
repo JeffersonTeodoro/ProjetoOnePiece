@@ -71,6 +71,13 @@ public class ListingService {
     }
 
     @Transactional(readOnly = true)
+    public Page<ListingResponse> searchForStore(UUID userId, UUID storeId, Pageable pageable) {
+        requireStoreMembership(userId, storeId);
+        return listingRepository.findByStore_IdOrderByCreatedAtDesc(storeId, pageable)
+                .map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
     public ListingResponse getPublicListing(UUID listingId) {
         Listing listing = listingRepository.findActiveDetails(listingId)
                 .orElseThrow(ListingNotFoundException::new);

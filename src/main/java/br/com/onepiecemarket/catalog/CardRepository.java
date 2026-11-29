@@ -17,13 +17,13 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
             select distinct card from Card card
             left join CardPrinting printing on printing.card = card
             left join printing.edition edition
-            where (:name is null or lower(card.name) like lower(concat('%', :name, '%'))
+            where (:name = '' or lower(card.name) like lower(concat('%', :name, '%'))
                 or lower(card.nameAlt) like lower(concat('%', :name, '%')))
-              and (:code is null or lower(card.cardCode) like lower(concat('%', :code, '%'))
+              and (:code = '' or lower(card.cardCode) like lower(concat('%', :code, '%'))
                 or lower(printing.collectorNumber) like lower(concat('%', :code, '%')))
-              and (:characterName is null or lower(card.characterName) like lower(concat('%', :characterName, '%')))
-              and (:rarity is null or lower(printing.rarity) = lower(:rarity))
-              and (:editionCode is null or lower(edition.code) = lower(:editionCode))
+              and (:characterName = '' or lower(card.characterName) like lower(concat('%', :characterName, '%')))
+              and (:rarity = '' or lower(printing.rarity) = lower(:rarity))
+              and (:editionCode = '' or lower(edition.code) = lower(:editionCode))
             """)
     Page<Card> search(
             @Param("name") String name,

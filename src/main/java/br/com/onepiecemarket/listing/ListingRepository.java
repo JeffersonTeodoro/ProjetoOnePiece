@@ -54,4 +54,6 @@ public interface ListingRepository extends JpaRepository<Listing, UUID> {
     Optional<Listing> findDetails(@Param("id") UUID id);
 
     Optional<Listing> findByIdAndStore_Id(UUID id, UUID storeId);
+
+    Page<Listing> findByStore_IdOrderByCreatedAtDesc(UUID storeId, Pageable pageable);
 }

@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -50,6 +51,17 @@ public class ListingController {
             @Min(1) @Max(100) @RequestParam(defaultValue = "20") int size) {
         return listingService.search(
                 printingId, storeId, minimumPrice, maximumPrice, PageRequest.of(page, size));
+    }
+
+    @GetMapping("/seller")
+    @PreAuthorize("isAuthenticated()")
+    public Page<ListingResponse> sellerListings(
+            @AuthenticationPrincipal MarketplaceUserDetails principal,
+            @RequestParam UUID storeId,
+            @Min(0) @RequestParam(defaultValue = "0") int page,
+            @Min(1) @Max(100) @RequestParam(defaultValue = "50") int size) {
+        return listingService.searchForStore(
+                principal.getUserId(), storeId, PageRequest.of(page, size));
     }
 
     @GetMapping("/{id}")

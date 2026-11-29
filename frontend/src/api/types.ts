@@ -169,3 +169,69 @@ export interface PaymentResponse {
     checkoutUrl: string | null;
   }>;
 }
+
+export interface PublicStore {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  sellerType: "BUSINESS" | "INDIVIDUAL";
+  city: string | null;
+  state: string | null;
+  publicContactEmail: string | null;
+  publicContactPhone: string | null;
+}
+
+export interface CollectionItem {
+  id: string;
+  printingId: string;
+  cardName: string;
+  cardCode: string;
+  editionCode: string;
+  editionName: string;
+  collectorNumber: string;
+  rarity: string;
+  variant: string;
+  quantity: number;
+  condition: string;
+  language: string;
+  paidUnitPrice: number | null;
+  acquiredAt: string | null;
+  favorite: boolean;
+  notes: string | null;
+  category: { id: string; name: string } | null;
+}
+
+export interface CollectionSummary {
+  collectionId: string;
+  uniquePrintings: number;
+  totalCards: number;
+  estimatedMarketValue: number;
+  priceSource: string;
+  priceObservedAt: string | null;
+  totalInvested: number;
+  mostValuableCards: CollectionItem[];
+}
+
+export interface CollectionHistory {
+  items: Array<{
+    itemId: string;
+    eventType: string;
+    oldQuantity: number | null;
+    newQuantity: number | null;
+    createdAt: string;
+  }>;
+  prices: Array<{
+    estimatedValue: number;
+    source: string;
+    capturedAt: string;
+  }>;
+}
+
+export interface StoreReview {
+  id: string;
+  storeId: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}

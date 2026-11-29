@@ -95,6 +95,8 @@ export const api = {
     ),
   put: <T>(path: string, body: unknown) =>
     performRequest<T>(path, { method: "PUT", body: JSON.stringify(body) }, true),
+  patch: <T>(path: string, body: unknown) =>
+    performRequest<T>(path, { method: "PATCH", body: JSON.stringify(body) }, true),
   delete: <T>(path: string) => performRequest<T>(path, { method: "DELETE" }, true),
 };
 

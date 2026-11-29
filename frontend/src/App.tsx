@@ -17,6 +17,8 @@ import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { OrdersPage, OrderPage } from "./pages/OrdersPage";
 import { SellerPage } from "./pages/SellerPage";
+import { CollectionPage } from "./pages/CollectionPage";
+import { StoresPage, StorePage } from "./pages/StoresPage";
 
 function Header() {
   const { user, signOut } = useAuth();
@@ -49,6 +51,8 @@ function Header() {
         </form>
         <nav className={`header-nav ${menuOpen ? "is-open" : ""}`}>
           <Link to="/" onClick={() => setMenuOpen(false)}>Explorar</Link>
+          <Link to="/stores" onClick={() => setMenuOpen(false)}>Lojas</Link>
+          {user && <Link to="/collection" onClick={() => setMenuOpen(false)}>Coleção</Link>}
           {user && <Link to="/seller" onClick={() => setMenuOpen(false)}>Vender</Link>}
           <Link to="/orders" onClick={() => setMenuOpen(false)}>Pedidos</Link>
           {user ? (
@@ -62,7 +66,7 @@ function Header() {
             <ShoppingBag size={18} /><span className="cart-label">Carrinho</span>
           </Link>
         </nav>
-        <button className="mobile-menu" onClick={() => setMenuOpen((open) => !open)} aria-label="Abrir menu">
+        <button className="mobile-menu" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen}>
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </div>
@@ -106,6 +110,9 @@ export function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/cards/:id" element={<CardPage />} />
+          <Route path="/stores" element={<StoresPage />} />
+          <Route path="/stores/:slug" element={<StorePage />} />
+          <Route path="/collection" element={<RequireAuth><CollectionPage /></RequireAuth>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cart" element={<RequireAuth><CartPage /></RequireAuth>} />
           <Route path="/seller" element={<RequireAuth><SellerPage /></RequireAuth>} />

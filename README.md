@@ -46,7 +46,7 @@ npm ci
 npm run dev
 ```
 
-O Vite fica disponível em `http://localhost:5173` e encaminha as chamadas `/api` para a API local. O frontend oferece catálogo e busca de cartas, detalhes por impressão, anúncios, autenticação, carrinho, endereços, checkout, acompanhamento de pedidos e área do vendedor para cadastro de loja e gestão das tarifas de frete por CEP. Os tokens de autenticação ficam em `sessionStorage` e são removidos ao sair ou quando a sessão expira.
+O Vite fica disponível em `http://localhost:5173` e encaminha as chamadas `/api` para a API local. O frontend oferece catálogo e busca de cartas, anúncios reais, lojas públicas e avaliações, autenticação, carrinho, endereços, checkout e acompanhamento de pedidos. Usuários autenticados podem organizar a coleção, consultar snapshots de preço e manter uma lista de desejos local no navegador. A área do vendedor permite gerenciar anúncios/estoque, consultar pedidos e avaliações, solicitar etiquetas quando o provedor estiver configurado e administrar tarifas de frete. A identidade visual usa ilustrações originais em CSS; imagens de cartas são exibidas somente quando fornecidas pelos dados do catálogo ou pelos anúncios. Os tokens de autenticação ficam em `sessionStorage` e são removidos ao sair ou quando a sessão expira.
 
 Para validar o bundle de produção do frontend:
 
@@ -157,7 +157,7 @@ O cadastro cria vendedores e lojas em estado `PENDING`; somente lojas e perfis d
 
 O catálogo centraliza cartas, edições, impressões e snapshots de preços; impressões e variantes não compartilham histórico de preço. A integração ReefAPI usa os endpoints e envelopes documentados em [LigaOnePiece](https://reefapi.com/docs/ligaonepiece.md), registra consumo e só sincroniza por tarefas administrativas/agendadas. A chave `LIGA_API_KEY` nunca é exposta nos endpoints públicos. A sincronização está desativada por padrão.
 
-Anúncios e estoque pertencem a lojas e o carrinho é privado por usuário. O checkout cria um pedido principal e subpedidos por loja, captura preços/endereço, reserva estoque atomicamente, guarda cotações e expira reservas não pagas. Pedidos e pagamentos só mudam de estado por operações autorizadas e callbacks assinados. Coleções pessoais são isoladas por usuário e distinguem estimativa de preço de revenda garantida.
+Anúncios e estoque pertencem a lojas e o carrinho é privado por usuário. O endpoint `GET /api/v1/listings/seller?storeId=...` lista anúncios de uma loja somente após validar a associação e o papel do usuário autenticado; conhecer ou enviar um `storeId` não autoriza acesso. O checkout cria um pedido principal e subpedidos por loja, captura preços/endereço, reserva estoque atomicamente, guarda cotações e expira reservas não pagas. Pedidos e pagamentos só mudam de estado por operações autorizadas e callbacks assinados. Coleções pessoais são isoladas por usuário e distinguem estimativa de preço de revenda garantida.
 
 Os endpoints incluem `/api/v1/cards`, `/api/v1/listings`, `/api/v1/collections/me`, `/api/v1/cart`, `/api/v1/checkout`, `/api/v1/orders/me`, `/api/v1/seller/orders`, `/api/v1/seller/payouts`, `/api/v1/plans` e `/api/v1/admin/**`. Swagger UI está disponível em `/swagger-ui.html`.
 
@@ -178,4 +178,4 @@ mvn test
 ```
 
 Os testes de integração PostgreSQL usam Testcontainers e são automaticamente ignorados quando o Docker não está disponível. Para validar as migrations e o mapeamento Hibernate contra PostgreSQL, execute os testes com o Docker em execução. No ambiente sem Docker, a suíte unitária pode passar, mas a validação real do banco fica pendente.
-# ProjetoOnePieceBackend
+# ProjetoOnePiece

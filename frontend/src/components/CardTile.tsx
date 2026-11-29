@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import type { Card } from "../api/types";
 
 export function CardTile({ card }: { card: Card }) {
-  const printing = card.printings.find((item) => item.imageUrl) ?? card.printings[0];
+  const printing = card.printings.find((item) => item.alternateArt && item.imageUrl)
+    ?? card.printings.find((item) => item.imageUrl)
+    ?? card.printings[0];
   return (
     <Link className="card-tile" to={`/cards/${card.id}`}>
       <div className="card-art">

@@ -2,14 +2,11 @@ import { useEffect, useState } from "react";
 import { ArrowRight, BadgeCheck, CirclePlus, MapPinned, Pencil, Plus, Store as StoreIcon, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import { ErrorState, LoadingState } from "../components/Feedback";
+import { SellerWorkspace } from "../components/SellerWorkspace";
+import type { PublicStore } from "../api/types";
 
-interface Store {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
+interface Store extends PublicStore {
   status: string;
-  sellerType: "BUSINESS" | "INDIVIDUAL";
   sellerStatus: string;
 }
 
@@ -202,6 +199,11 @@ export function SellerPage() {
         <span className={`status-pill ${rate.active ? "status-confirmed" : ""}`}>{rate.active ? "ATIVA" : "INATIVA"}</span>
         {rate.active && <div className="rate-actions"><button className="icon-button" disabled={busy} onClick={() => editRate(rate)} title="Editar tarifa"><Pencil size={16} /></button><button className="icon-button delete-rate" disabled={busy} onClick={() => void deactivateRate(rate.id)} title="Desativar tarifa"><Trash2 size={16} /></button></div>}
       </article>)}</div> : <div className="seller-empty compact"><MapPinned size={25} /><h2>Configure a primeira faixa de CEP.</h2><p>Sem uma tarifa aplicável, o checkout desta loja não poderá ser concluído.</p><button className="button button-outline" onClick={() => setRateFormOpen(true)}>Adicionar tarifa <Plus size={15} /></button></div>}
+      {stores.filter((store) => store.id === selectedStoreId).map((store) => <SellerWorkspace
+        key={store.id}
+        store={store}
+        onMessage={setNotice}
+      />)}
     </>}
   </section>;
 }
